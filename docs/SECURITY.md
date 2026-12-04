@@ -1,0 +1,10 @@
+# Security boundaries
+The web middleware group supplies CSRF and sessions. Fortify handles password hashing, login regeneration, logout invalidation, confirmed TOTP, encrypted secrets and recovery codes. A locked recheck at recovery-code consumption handles a stale challenge. Retain the framework's recent-password middleware on security settings and its persistent Livewire updates. Protect email transport and time synchronization. No TOTP replay guarantee is claimed.
+
+Ownership is checked on the server for reads and writes. The dashboard exposes no mutation methods or miner IDs. Sensitive form requests whitelist fields. Resource lookup runs before pool validation and again under lock. The database cache shares throttles. Direct clients supply the socket IP. For a reverse proxy, configure only actual ingress addresses and have that ingress overwrite forwarding headers. The default trusts no forwarding proxy.
+
+Audit rows have no application edit or delete routes. Database administrators can alter history. Restrict the runtime role to SELECT and INSERT on pool_change_audits, with table-specific permissions elsewhere. An independent archive can retain historical evidence.
+
+Uploads are capped at 2 MiB, 2048 pixels per axis, 4,194,304 pixels total and 20 MiB after re-encoding. The web server caps multipart requests at 3 MiB. Server MIME, header checks and GD decode must succeed. GD writes new PNG pixels with alpha. Original names and bytes never become serving paths. A private disk, owner-only response, nosniff, no-store and exact Nginx PHP entry point provide independent protections. Keep GD, libpng and libjpeg patched.
+
+Restrict production source and .env writes to deploy operators. Local Compose mounts editable source for development. Keep APP_DEBUG false and use TLS with secure, HTTP-only, SameSite=Lax cookies. Protect logs, session tables, backups and recovery data. Log mail locally only. Production requires an actual mail transport. The backup runbook assumes loss of root control of the web host.

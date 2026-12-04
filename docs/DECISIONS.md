@@ -1,0 +1,7 @@
+# Decisions
+- Use the official Laravel 13 Livewire starter kit with Fortify registration, login, email verification, password reset, password confirmation and confirmed TOTP. Omit passkeys and account deletion. Separate PHP-FPM and Nginx containers share only the public directory with Nginx.
+- Each account supplies its own miner inventory. Private addresses may overlap. Only the authenticated relationship assigns ownership. Unknown request fields are ignored.
+- Store the exact validated URL. Scheme matching is case-insensitive. Require a decimal port with one to five digits and a value from 1 through 65535. This explicit-port rule is a product assumption. Exclude paths including a trailing slash, raw international domain characters, fully qualified trailing dots, and numeric or hexadecimal final labels to avoid ambiguous IP forms.
+- Creation, avatar upload and pool edits default to 10, 5 and 5 attempts per minute per account respectively. Configure through MINER_CREATE_LIMIT, AVATAR_UPLOAD_LIMIT and POOL_UPDATE_LIMIT. Login keys combine normalized email and request IP. TOTP challenges share an account key.
+- Keep application and database sessions on UTC. A no-op keeps the existing timestamp and audit count. A change in the literal URL, including letter case, creates an audit event.
+- Local Compose uses a developer database role that can migrate. Production uses separate runtime and deployment credentials. The test service has its own database on tmpfs. Deployment and recovery targets are proposals.
