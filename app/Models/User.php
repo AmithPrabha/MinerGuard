@@ -7,12 +7,13 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Laravel\Fortify\Contracts\PasskeyUser;
-use Laravel\Fortify\PasskeyAuthenticatable;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
@@ -30,10 +31,35 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable {
+        replaceRecoveryCode as private replaceFortifyRecoveryCode;
+    }
+
+    public function replaceRecoveryCode($code): void
+    {
+        // Fortify validates against an earlier read. Recheck under the write lock
+        // so two pending password challenges cannot redeem the same code.
+        DB::transaction(function () use ($code) {
+            $locked = self::query()->lockForUpdate()->findOrFail($this->id);
+            if (! in_array($code, $locked->recoveryCodes(), true)) {
+                throw ValidationException::withMessages(['recovery_code' => __('The recovery code is invalid.')]);
+            }
+            $locked->replaceFortifyRecoveryCode($code);
+        }, 3);
+    }
+
+    public function miners(): HasMany
+    {
+        return $this->hasMany(Miner::class);
+    }
+
+    public function audits(): HasMany
+    {
+        return $this->hasMany(PoolChangeAudit::class);
+    }
 
     /**
      * Get the attributes that should be cast.
