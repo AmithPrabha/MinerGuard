@@ -1,0 +1,2 @@
+# MinerGuard
+Store desired configurations only. Never resolve or contact a supplied address. Keep browser mutations authenticated, CSRF-protected and owner-scoped. Pool changes and audits commit together. Keep original upload bytes out of storage and private images outside public/. Use disposable databases for tests. Run PHPUnit, Pint and the asset build after changes. Record actual evidence and pending human verification. Publication requires explicit approval.
