@@ -1,0 +1,15 @@
+services:
+  db-test:
+    image: mysql:8.4@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: minerguard_test
+      MYSQL_USER: minerguard
+      MYSQL_PASSWORD: ${DB_PASSWORD:?initialize .env first}
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -u$$MYSQL_USER -e 'SELECT 1' $$MYSQL_DATABASE"]
+      interval: 3s
+      timeout: 4s
+      retries: 40

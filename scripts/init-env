@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+# Refuse to replace existing credentials.
+(set -C; umask 077; sed "s/^DB_PASSWORD=$/DB_PASSWORD=$(openssl rand -hex 32)/;s|^APP_KEY=$|APP_KEY=base64:$(openssl rand -base64 32)|" .env.example > .env)

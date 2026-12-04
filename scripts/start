@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+[ -f .env ] || scripts/init-env
+docker compose build app
+docker compose run --rm --no-deps app composer install --prefer-dist --no-interaction
+npm ci
+npm run build
+docker compose up -d --wait db app
+docker compose exec -T app sh -ec '
+    for dir in storage/framework storage/logs storage/app/avatars bootstrap/cache; do
+        chown -R www-data:www-data "$dir"
+    done
+'
+docker compose exec -T app php artisan migrate --force
+docker compose up -d --wait web

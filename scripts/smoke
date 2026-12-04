@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+base=http://127.0.0.1:${MINERGUARD_PORT:-8080}
+expect() {
+    actual=$(curl -sS -o /dev/null -w '%{http_code}' "$2" "$base$3")
+    [ "$actual" = "$1" ] || { echo "$3 returned $actual, expected $1" >&2; exit 1; }
+}
+expect 200 -G /up
+expect 200 -G /login
+expect 302 -G /profile/avatar
+expect 404 -G /storage/avatars/portrait.png
+expect 404 -G /uploads/probe.php
+expect 404 -G /.env
+expect 404 -G /.git/config
+expect 419 -XPOST /login
+echo "Nginx, login, private routes and CSRF checks passed."

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+docker compose -f compose.yaml -f compose.test.yaml up --wait -d db-test
+docker compose -f compose.yaml -f compose.test.yaml run --rm --no-deps -e APP_ENV=testing -e DB_CONNECTION=mysql -e DB_DATABASE=minerguard_test -e DB_HOST=db-test -e CACHE_STORE=database -e SESSION_DRIVER=array app vendor/bin/phpunit "$@"
