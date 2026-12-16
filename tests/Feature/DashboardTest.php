@@ -24,4 +24,13 @@ class DashboardTest extends TestCase
         $response = $this->get(route('dashboard'));
         $response->assertOk();
     }
+
+    public function test_uploaded_picture_is_used_in_profile_menus(): void
+    {
+        $user = User::factory()->create(['avatar_path' => 'private-picture.png']);
+        $this->actingAs($user)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('src="'.route('avatar.show').'"', false)
+            ->assertDontSee('private-picture.png');
+    }
 }
