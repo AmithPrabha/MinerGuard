@@ -76,6 +76,6 @@ class AvatarTest extends TestCase
         foreach ([null, UploadedFile::fake()->createWithContent('x.svg', '<svg/>'), UploadedFile::fake()->image('wide.png', 2049, 1), UploadedFile::fake()->createWithContent('large.jpg', str_repeat('a', 2097153)), UploadedFile::fake()->createWithContent('broken.png', substr($png, 0, 32))] as $bad) {
             $this->postJson('/profile/avatar', ['avatar' => $bad])->assertUnprocessable()->assertJsonValidationErrors('avatar');
         }
-        $this->assertSame([],Storage::disk('avatars')->allFiles());
+        $this->assertSame([], Storage::disk('avatars')->allFiles());
     }
 }
